@@ -1,0 +1,134 @@
+Build a working online exam portal inside a single Replit project with both frontend and backend. The backend must be a Node.js + Express app, and the frontend can be simple React (served from the backend). Use SQLite as the database (built-in, no external DB setup needed) for easy persistence inside Replit.
+
+Required features
+Admin side
+
+Secure admin login (default credentials seeded in DB).
+
+Create/manage exams, add questions (MCQ + short answers).
+
+Generate temporary candidate accounts:
+
+Token + PIN created by admin.
+
+Each token is single-use and expires after a configurable time.
+
+View exam reports:
+
+Candidate’s answers
+
+Auto-graded score (for MCQs)
+
+Anti-cheating logs (tab switches, fullscreen exit, snapshots if enabled).
+
+Candidate side
+
+Login using token + PIN (no permanent account).
+
+Take timed exam in fullscreen mode.
+
+Anti-cheating measures:
+
+Detect tab switch, fullscreen exit, copy/paste.
+
+Log suspicious events to DB.
+
+(Optional) Use getUserMedia to take webcam snapshots and send to backend.
+
+Randomized question order and shuffled options.
+
+Auto-save answers + final submit.
+
+Auto-submit when time ends.
+
+Technical stack for Replit
+
+Backend: Node.js (Express)
+
+DB: SQLite (use better-sqlite3 or sqlite3 package)
+
+Auth: JWT for sessions
+
+Frontend: React (served via vite or static build from Express)
+
+Realtime: socket.io for logging/tab events
+
+Everything should run inside Replit with a single index.js entry for backend.
+
+API endpoints
+
+POST /admin/login
+
+POST /admin/exam — create exam
+
+POST /admin/exam/:id/question — add questions
+
+POST /admin/generate-token — {examId, candidateName} → {token, pin}
+
+POST /candidate/start — {token, pin} → start exam
+
+POST /candidate/answer
+
+POST /candidate/submit
+
+GET /admin/report/:examId
+
+DB schema (SQLite)
+
+admins (id, email, password_hash)
+
+exams (id, title, duration_min)
+
+questions (id, exam_id, type, text, choices_json, correct_answer_json)
+
+tokens (id, exam_id, token_hash, pin_hash, expires_at, used)
+
+candidates (id, token_id, started_at, finished_at, score)
+
+answers (id, candidate_id, question_id, answer_json, saved_at)
+
+events (id, candidate_id, type, details_json, timestamp)
+
+What you must deliver
+
+index.js → Express server with routes + DB setup.
+
+frontend/ → React app with:
+
+/admin → login + exam mgmt + token generation
+
+/exam → candidate login + exam UI
+
+Anti-cheating JS in frontend:
+
+Listen to visibilitychange, fullscreenchange, key events.
+
+Log via socket.io → backend /event.
+
+README.md with:
+
+How to run inside Replit (e.g., npm install && npm run dev).
+
+Default admin credentials.
+
+Constraints for Replit
+
+Use SQLite (no Postgres).
+
+Use PORT=3000 or process.env.PORT (Replit requires dynamic port).
+
+Single project folder with index.js as entry.
+
+Store JWT secret and admin default password in .env.
+
+Acceptance criteria
+
+Admin can create exam + generate token.
+
+Candidate can log in with token + PIN and write exam.
+
+Exam auto-saves and auto-submits.
+
+Anti-cheating logs are stored in DB.
+
+Everything works in Replit preview URL.
